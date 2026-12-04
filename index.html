@@ -5,37 +5,180 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Peta Komunitas & Event - Distrik Berisik</title>
     
-    <!-- Leaflet CSS -->
+    <!-- Leaflet CSS & Google Fonts -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     
     <style>
-        body { margin: 0; padding: 0; background-color: #111; color: #fff; font-family: sans-serif; }
-        #map { height: 100vh; width: 100%; }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { margin: 0; padding: 0; background-color: #ffffff; overflow: hidden; }
         
-        /* Membuat peta OpenStreetMap menjadi tema gelap (Dark Mode) */
-        .leaflet-tile-pane {
-            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        /* Latar belakang peta putih bersih */
+        #map { 
+            height: 100vh; 
+            width: 100%; 
+            background-color: #ffffff !important; 
         }
-        
-        /* Custom Popup Styling */
+
+        /* Menghilangkan kotak putih bawaan Leaflet agar kartu glassmorphism tampil murni */
         .leaflet-popup-content-wrapper {
-            background: #1e1e1e;
-            color: #f5f5f5;
-            border: 1px solid #e63946;
-            border-radius: 8px;
+            background: transparent !important;
+            box-shadow: none !important;
+            padding: 0 !important;
         }
-        .leaflet-popup-tip { background: #1e1e1e; }
-        .popup-title { color: #e63946; font-weight: bold; font-size: 16px; margin-bottom: 4px; }
-        .popup-badge { 
-            display: inline-block; 
-            padding: 2px 8px; 
-            font-size: 11px; 
-            border-radius: 4px; 
-            margin-bottom: 8px;
-            font-weight: bold;
+        .leaflet-popup-content {
+            margin: 0 !important;
+            width: auto !important;
         }
-        .badge-event { background: #e63946; color: #fff; }
-        .badge-community { background: #457b9d; color: #fff; }
+        .leaflet-popup-tip-container {
+            display: none;
+        }
+        .leaflet-container a.leaflet-popup-close-button {
+            top: 14px;
+            right: 16px;
+            color: #64748b;
+            font-size: 20px;
+            z-index: 10;
+        }
+
+        /* Desain Kartu Glassmorphism (Sesuai Referensi) */
+        .glass-card {
+            width: 300px;
+            padding: 22px;
+            border-radius: 28px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.92) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 40px rgba(15, 76, 129, 0.14), 0 4px 12px rgba(0, 0, 0, 0.04);
+            color: #0f172a;
+            position: relative;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .card-avatar {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(15, 76, 129, 0.15);
+            background-color: #bae6fd;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 2px 0;
+            letter-spacing: -0.3px;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+            margin: 0 0 12px 0;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        .tag-pill {
+            background: rgba(15, 23, 42, 0.05);
+            color: #475569;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            text-align: center;
+            padding: 12px 0;
+            margin-bottom: 16px;
+            border-top: 1px solid rgba(15, 23, 42, 0.06);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+
+        .stat-item:not(:last-child) {
+            border-right: 1px solid rgba(15, 23, 42, 0.08);
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        .card-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.75);
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 12px 16px;
+            border-radius: 999px;
+            border: 1px solid #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.08);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #0f4c81;
+            color: #ffffff;
+        }
+
+        .btn-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.08);
+            cursor: pointer;
+            color: #0f172a;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            transform: scale(1.06);
+        }
     </style>
 </head>
 <body>
@@ -46,86 +189,150 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     
     <script>
-        // 1. Inisialisasi Peta (Fokus ke tengah Indonesia)
-        const map = L.map('map').setView([-2.5489, 118.0149], 5);
+        // 1. Inisialisasi Peta Polos Tanpa Tile Peta Dunia
+        const map = L.map('map', {
+            zoomControl: true,
+            attributionControl: false
+        }).setView([-2.5, 118.0], 5);
 
-        // 2. Menggunakan OpenStreetMap Gratis (Tanpa API Key)
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors',
-            maxZoom: 19
-        }).addTo(map);
+        // 2. Memuat Siluet Pulau Indonesia Warna Biru Tua (#0f4c81)
+        fetch('https://raw.githubusercontent.com/superpikar/indonesia-geojson/master/indonesia-province-simple.json')
+            .then(response => response.json())
+            .then(data => {
+                L.geoJSON(data, {
+                    style: {
+                        fillColor: '#0f4c81', // Biru tua sesuai referensi gambar
+                        fillOpacity: 1,
+                        color: '#0f4c81',     // Garis batas menyatu dengan warna pulau
+                        weight: 0.8
+                    }
+                }).addTo(map);
+            });
 
         // 3. Data Titik Komunitas & Event Distrik Berisik
         const locations = [
             {
-                name: "Distrik Berisik - Bandung Chapter",
-                type: "community",
-                city: "Bandung, Jawa Barat",
+                name: "Bandung Chapter",
+                subtitle: "Community Hub • Jawa Barat",
                 coords: [-6.9175, 107.6191],
-                description: "Basecamp komunitas dan titik kumpul gigs lokal Bandung.",
-                date: "Aktif sejak 2023"
+                type: "community",
+                avatar: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=200&h=200&fit=crop",
+                tags: ["Community", "Gigs", "Kolektif"],
+                stat1Val: "★ 12",
+                stat1Label: "Events",
+                stat2Val: "450+",
+                stat2Label: "Members",
+                stat3Val: "2023",
+                stat3Label: "Sejak",
+                linkUrl: "https://instagram.com",
+                linkText: "Lihat Aktivitas"
             },
             {
                 name: "Berisik Tour: Jakarta",
-                type: "event",
-                city: "Jakarta Selatan",
+                subtitle: "Showcase Event • Jakarta Selatan",
                 coords: [-6.2615, 106.8106],
-                description: "Showcase band independen dan sesi diskusi skena musik.",
-                date: "12 Oktober 2025"
-            },
-            {
-                name: "Berisik Stage: Yogyakarta",
                 type: "event",
-                city: "Yogyakarta",
-                coords: [-7.7956, 110.3695],
-                description: "Intimate gig dan kolaborasi kolektif lokal Jogja.",
-                date: "20 November 2025"
+                avatar: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=200&h=200&fit=crop",
+                tags: ["Live Music", "Showcase"],
+                stat1Val: "★ 8",
+                stat1Label: "Lineup",
+                stat2Val: "300+",
+                stat2Label: "Crowd",
+                stat3Val: "Okt '25",
+                stat3Label: "Tanggal",
+                linkUrl: "https://instagram.com",
+                linkText: "Dokumentasi"
             },
             {
-                name: "Distrik Berisik - Surabaya",
-                type: "community",
-                city: "Surabaya, Jawa Timur",
+                name: "Berisik Stage: Jogja",
+                subtitle: "Intimate Gig • Yogyakarta",
+                coords: [-7.7956, 110.3695],
+                type: "event",
+                avatar: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=200&h=200&fit=crop",
+                tags: ["Intimate Gig", "Diskusi"],
+                stat1Val: "★ 6",
+                stat1Label: "Lineup",
+                stat2Val: "200+",
+                stat2Label: "Crowd",
+                stat3Val: "Nov '25",
+                stat3Label: "Tanggal",
+                linkUrl: "https://instagram.com",
+                linkText: "Dokumentasi"
+            },
+            {
+                name: "Surabaya Chapter",
+                subtitle: "Community Hub • Jawa Timur",
                 coords: [-7.2575, 112.7521],
-                description: "Titik kumpul komunitas kolektif musik keras Surabaya.",
-                date: "Aktif"
+                type: "community",
+                avatar: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=200&h=200&fit=crop",
+                tags: ["Community", "Skena Lokal"],
+                stat1Val: "★ 5",
+                stat1Label: "Events",
+                stat2Val: "280+",
+                stat2Label: "Members",
+                stat3Val: "2024",
+                stat3Label: "Sejak",
+                linkUrl: "https://instagram.com",
+                linkText: "Lihat Aktivitas"
             }
         ];
 
-        // 4. Membuat Custom Marker (Merah untuk Event, Biru untuk Komunitas)
+        // 4. Membuat Pin Titik (Merah terang untuk Event, Oranye/Kuning untuk Komunitas agar kontras di atas biru)
         function createCustomIcon(type) {
-            const color = type === 'event' ? '#e63946' : '#457b9d';
+            const color = type === 'event' ? '#ef4444' : '#f59e0b';
             return L.divIcon({
                 className: 'custom-pin',
                 html: `<div style="
                     background-color: ${color};
-                    width: 16px;
-                    height: 16px;
+                    width: 14px;
+                    height: 14px;
                     border-radius: 50%;
-                    border: 3px solid #fff;
-                    box-shadow: 0 0 10px ${color};
+                    border: 2.5px solid #ffffff;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
                 "></div>`,
-                iconSize: [22, 22],
-                iconAnchor: [11, 11]
+                iconSize: [19, 19],
+                iconAnchor: [9.5, 9.5]
             });
         }
 
-        // 5. Render Titik ke Peta
+        // 5. Render Titik & Kartu Pop-up Glassmorphism
         locations.forEach(loc => {
-            const badgeClass = loc.type === 'event' ? 'badge-event' : 'badge-community';
-            const badgeText = loc.type === 'event' ? 'EVENT' : 'COMMUNITY';
+            const tagsHtml = loc.tags.map(tag => `<span class="tag-pill">${tag}</span>`).join('');
 
             const popupContent = `
-                <div>
-                    <span class="popup-badge ${badgeClass}">${badgeText}</span>
-                    <div class="popup-title">${loc.name}</div>
-                    <small style="color: #aaa;">📍 ${loc.city} | 📅 ${loc.date}</small>
-                    <p style="margin-top: 8px; font-size: 13px; line-height: 1.4;">${loc.description}</p>
+                <div class="glass-card">
+                    <div class="card-header">
+                        <img src="${loc.avatar}" alt="${loc.name}" class="card-avatar">
+                    </div>
+                    <h3 class="card-title">${loc.name}</h3>
+                    <p class="card-subtitle">${loc.subtitle}</p>
+                    <div class="card-tags">${tagsHtml}</div>
+                    <div class="card-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">${loc.stat1Val}</div>
+                            <div class="stat-label">${loc.stat1Label}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${loc.stat2Val}</div>
+                            <div class="stat-label">${loc.stat2Label}</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${loc.stat3Val}</div>
+                            <div class="stat-label">${loc.stat3Label}</div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <a href="${loc.linkUrl}" target="_blank" class="btn-primary">${loc.linkText}</a>
+                        <a href="https://www.google.com/maps?q=${loc.coords[0]},${loc.coords[1]}" target="_blank" class="btn-icon" title="Buka Lokasi di Google Maps">
+                            📍
+                        </a>
+                    </div>
                 </div>
             `;
 
             L.marker(loc.coords, { icon: createCustomIcon(loc.type) })
                 .addTo(map)
-                .bindPopup(popupContent);
+                .bindPopup(popupContent, { maxWidth: 320 });
         });
     </script>
 </body>
