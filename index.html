@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta Komunitas & Event - Distrik Berisik</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { margin: 0; padding: 0; background-color: #111; color: #fff; font-family: sans-serif; }
+        #map { height: 100vh; width: 100%; }
+        
+        /* Membuat peta OpenStreetMap menjadi tema gelap (Dark Mode) */
+        .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+        
+        /* Custom Popup Styling */
+        .leaflet-popup-content-wrapper {
+            background: #1e1e1e;
+            color: #f5f5f5;
+            border: 1px solid #e63946;
+            border-radius: 8px;
+        }
+        .leaflet-popup-tip { background: #1e1e1e; }
+        .popup-title { color: #e63946; font-weight: bold; font-size: 16px; margin-bottom: 4px; }
+        .popup-badge { 
+            display: inline-block; 
+            padding: 2px 8px; 
+            font-size: 11px; 
+            border-radius: 4px; 
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .badge-event { background: #e63946; color: #fff; }
+        .badge-community { background: #457b9d; color: #fff; }
+    </style>
+</head>
+<body>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // 1. Inisialisasi Peta (Fokus ke tengah Indonesia)
+        const map = L.map('map').setView([-2.5489, 118.0149], 5);
+
+        // 2. Menggunakan OpenStreetMap Gratis (Tanpa API Key)
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+
+        // 3. Data Titik Komunitas & Event Distrik Berisik
+        const locations = [
+            {
+                name: "Distrik Berisik - Bandung Chapter",
+                type: "community",
+                city: "Bandung, Jawa Barat",
+                coords: [-6.9175, 107.6191],
+                description: "Basecamp komunitas dan titik kumpul gigs lokal Bandung.",
+                date: "Aktif sejak 2023"
+            },
+            {
+                name: "Berisik Tour: Jakarta",
+                type: "event",
+                city: "Jakarta Selatan",
+                coords: [-6.2615, 106.8106],
+                description: "Showcase band independen dan sesi diskusi skena musik.",
+                date: "12 Oktober 2025"
+            },
+            {
+                name: "Berisik Stage: Yogyakarta",
+                type: "event",
+                city: "Yogyakarta",
+                coords: [-7.7956, 110.3695],
+                description: "Intimate gig dan kolaborasi kolektif lokal Jogja.",
+                date: "20 November 2025"
+            },
+            {
+                name: "Distrik Berisik - Surabaya",
+                type: "community",
+                city: "Surabaya, Jawa Timur",
+                coords: [-7.2575, 112.7521],
+                description: "Titik kumpul komunitas kolektif musik keras Surabaya.",
+                date: "Aktif"
+            }
+        ];
+
+        // 4. Membuat Custom Marker (Merah untuk Event, Biru untuk Komunitas)
+        function createCustomIcon(type) {
+            const color = type === 'event' ? '#e63946' : '#457b9d';
+            return L.divIcon({
+                className: 'custom-pin',
+                html: `<div style="
+                    background-color: ${color};
+                    width: 16px;
+                    height: 16px;
+                    border-radius: 50%;
+                    border: 3px solid #fff;
+                    box-shadow: 0 0 10px ${color};
+                "></div>`,
+                iconSize: [22, 22],
+                iconAnchor: [11, 11]
+            });
+        }
+
+        // 5. Render Titik ke Peta
+        locations.forEach(loc => {
+            const badgeClass = loc.type === 'event' ? 'badge-event' : 'badge-community';
+            const badgeText = loc.type === 'event' ? 'EVENT' : 'COMMUNITY';
+
+            const popupContent = `
+                <div>
+                    <span class="popup-badge ${badgeClass}">${badgeText}</span>
+                    <div class="popup-title">${loc.name}</div>
+                    <small style="color: #aaa;">📍 ${loc.city} | 📅 ${loc.date}</small>
+                    <p style="margin-top: 8px; font-size: 13px; line-height: 1.4;">${loc.description}</p>
+                </div>
+            `;
+
+            L.marker(loc.coords, { icon: createCustomIcon(loc.type) })
+                .addTo(map)
+                .bindPopup(popupContent);
+        });
+    </script>
+</body>
+</html>
